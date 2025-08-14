@@ -45,6 +45,34 @@ const foodIcons = [
   Salad,
 ];
 
+const parseMarkdown = (text: string) => {
+  const lines = text.split('\n');
+  const elements = lines.map((line, lineIndex) => {
+    if (line.startsWith('* ') || line.startsWith('- ')) {
+      const content = line.substring(2);
+      const parts = content.split(/(\*\*.*?\*\*)/g).map((part, i) => {
+        if (part.startsWith('**') && part.endsWith('**')) {
+          return <strong key={i}>{part.slice(2, -2)}</strong>;
+        }
+        return part;
+      });
+      return <li key={lineIndex} className="ml-4 list-disc">{parts}</li>;
+    }
+
+    const parts = line.split(/(\*\*.*?\*\*)/g).map((part, i) => {
+      if (part.startsWith('**') && part.endsWith('**')) {
+        return <strong key={i}>{part.slice(2, -2)}</strong>;
+      }
+      return part;
+    });
+
+    return <p key={lineIndex}>{parts}</p>;
+  });
+
+  return <>{elements}</>;
+};
+
+
 const AnimatedContent = ({ content }: { content: string }) => {
   const [displayedContent, setDisplayedContent] = useState<React.ReactNode>("");
 
@@ -58,7 +86,7 @@ const AnimatedContent = ({ content }: { content: string }) => {
 
     const animate = () => {
       if (currentIndex >= content.length) {
-        setDisplayedContent(content);
+        setDisplayedContent(parseMarkdown(content));
         return;
       }
 
@@ -71,7 +99,7 @@ const AnimatedContent = ({ content }: { content: string }) => {
       const shuffle = () => {
         if (currentShuffleCycle >= shuffleCycles) {
           currentText += chunk;
-          setDisplayedContent(currentText);
+          setDisplayedContent(parseMarkdown(currentText));
           currentIndex += chunkSize;
           setTimeout(animate, revealInterval);
           return;
@@ -90,7 +118,7 @@ const AnimatedContent = ({ content }: { content: string }) => {
 
         setDisplayedContent(
           <>
-            {currentText}
+            {parseMarkdown(currentText)}
             {shuffledChunk}
           </>
         );
@@ -105,7 +133,7 @@ const AnimatedContent = ({ content }: { content: string }) => {
     animate();
   }, [content]);
 
-  return <p className="text-sm whitespace-pre-wrap">{displayedContent}</p>;
+  return <div className="text-sm whitespace-pre-wrap space-y-2">{displayedContent}</div>;
 };
 
 export function ChatMessage({ role, content }: ChatMessageProps) {
@@ -143,7 +171,7 @@ export function ChatMessage({ role, content }: ChatMessageProps) {
         {shouldAnimate ? (
           <AnimatedContent content={content} />
         ) : (
-          <p className="text-sm whitespace-pre-wrap">{content}</p>
+          <div className="text-sm whitespace-pre-wrap space-y-2">{parseMarkdown(content)}</div>
         )}
       </div>
       {isUser && (
@@ -159,7 +187,7 @@ export function ChatMessage({ role, content }: ChatMessageProps) {
 
 export function LoadingIndicator() {
   const [icons, setIcons] = useState<(typeof foodIcons)[number][]>(
-    Array.from({ length: 15 }, () => foodIcons[0])
+    Array.from({ length: 15 }, () => Apple)
   );
 
   useEffect(() => {

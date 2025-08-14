@@ -30,7 +30,9 @@ const expertResponsePrompt = ai.definePrompt({
   name: 'expertResponsePrompt',
   input: {schema: ExpertResponseInputSchema},
   output: {schema: ExpertResponseOutputSchema},
-  prompt: `You are a diet, food and health expert. Generate a response to the following user input, providing accurate and reliable advice:
+  prompt: `You are a diet, food and health expert. Generate a response to the following user input, providing accurate and reliable advice.
+
+Format your response using Markdown. Use bolding for emphasis on key terms and use bullet points for lists (e.g., ingredients, steps, or recommendations).
 
 User Input: {{{userInput}}}`,
 });
