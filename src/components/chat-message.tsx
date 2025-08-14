@@ -158,15 +158,17 @@ export function ChatMessage({ role, content }: ChatMessageProps) {
 }
 
 export function LoadingIndicator() {
-  const [icons, setIcons] = useState<(typeof foodIcons)[number][]>([Apple, Banana, Carrot]);
+  const [icons, setIcons] = useState<(typeof foodIcons)[number][]>(
+    Array.from({ length: 15 }, () => foodIcons[0])
+  );
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setIcons([
-        foodIcons[Math.floor(Math.random() * foodIcons.length)],
-        foodIcons[Math.floor(Math.random() * foodIcons.length)],
-        foodIcons[Math.floor(Math.random() * foodIcons.length)],
-      ]);
+      setIcons(
+        Array.from({ length: 15 }, () =>
+          foodIcons[Math.floor(Math.random() * foodIcons.length)]
+        )
+      );
     }, 500);
     return () => clearInterval(interval);
   }, []);
@@ -178,7 +180,7 @@ export function LoadingIndicator() {
           <Bot size={20} />
         </AvatarFallback>
       </Avatar>
-      <div className="rounded-lg px-4 py-3 bg-muted flex items-center space-x-2 shadow-sm">
+      <div className="rounded-lg px-4 py-3 bg-muted flex items-center space-x-2 shadow-sm flex-wrap">
         {icons.map((Icon, i) => (
           <div
             key={i}
