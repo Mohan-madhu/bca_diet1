@@ -11,63 +11,73 @@ type ChatMessageProps = {
 const foodIcons = [Apple, Banana, Carrot, Milk, Soup];
 
 const AnimatedContent = ({ content }: { content: string }) => {
-  const [displayedContent, setDisplayedContent] = useState("");
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [displayedContent, setDisplayedContent] = useState<React.ReactNode>("");
 
   useEffect(() => {
-    if (currentIndex < content.length) {
-      const interval = setInterval(() => {
-        const nextChunkIndex = Math.min(currentIndex + 5, content.length);
-        const chunk = content.substring(currentIndex, nextChunkIndex);
-        
-        let shuffleCount = 0;
-        const shuffleInterval = setInterval(() => {
-          if (shuffleCount >= 5) {
-            clearInterval(shuffleInterval);
-            setDisplayedContent(prev => prev.slice(0, prev.length - chunk.length) + chunk);
-            setCurrentIndex(nextChunkIndex);
-            return;
-          }
+    let animationFrameId: number;
+    let currentText = "";
+    let currentIndex = 0;
+    const chunkSize = 3;
+    const shuffleCycles = 5;
+    const shuffleInterval = 50; // ms between shuffles
+    const revealInterval = 100; // ms between revealing next chunk
 
-          const shuffledChunk = Array.from({ length: chunk.length }).map(() => {
-            const Icon = foodIcons[Math.floor(Math.random() * foodIcons.length)];
-            return <Icon key={crypto.randomUUID()} className="inline-block h-4 w-4" />;
-          });
-          
-          setDisplayedContent(prev => prev.slice(0, prev.length - chunk.length) + (shuffledChunk as any));
-          shuffleCount++;
-        }, 100);
+    const animate = () => {
+      if (currentIndex >= content.length) {
+        setDisplayedContent(content);
+        return;
+      }
 
-      }, 200 * 5); // delay for next chunk
+      const chunk = content.substring(currentIndex, Math.min(currentIndex + chunkSize, content.length));
+      let currentShuffleCycle = 0;
 
-      return () => clearInterval(interval);
-    }
-  }, [currentIndex, content]);
+      const shuffle = () => {
+        if (currentShuffleCycle >= shuffleCycles) {
+          currentText += chunk;
+          setDisplayedContent(currentText);
+          currentIndex += chunkSize;
+          setTimeout(animate, revealInterval);
+          return;
+        }
 
-   useEffect(() => {
-    // Initial content set for animation
-     if(content.length > 0 && currentIndex === 0){
-        const firstChunk = content.substring(0, Math.min(5, content.length));
-        const shuffledChunk = Array.from({ length: firstChunk.length }).map(() => {
-            const Icon = foodIcons[Math.floor(Math.random() * foodIcons.length)];
-            return <Icon key={crypto.randomUUID()} className="inline-block h-4 w-4" />;
+        const shuffledChunk = Array.from({ length: chunk.length }).map(() => {
+          const Icon = foodIcons[Math.floor(Math.random() * foodIcons.length)];
+          return <Icon key={crypto.randomUUID()} className="inline-block h-4 w-4" />;
         });
-        setDisplayedContent(shuffledChunk as any);
-     }
-   }, [content, currentIndex]);
+        
+        setDisplayedContent(
+          <>
+            {currentText}
+            {shuffledChunk}
+          </>
+        );
+        
+        currentShuffleCycle++;
+        setTimeout(shuffle, shuffleInterval);
+      };
 
+      shuffle();
+    };
 
-  return <p className="text-sm">{displayedContent}</p>;
+    animate();
+
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+    };
+  }, [content]);
+
+  return <p className="text-sm whitespace-pre-wrap">{displayedContent}</p>;
 };
-
 
 export function ChatMessage({ role, content }: ChatMessageProps) {
   const isUser = role === "user";
 
-  // New messages from assistant will animate. Initial message will not.
   const [isNew, setIsNew] = useState(true);
   useEffect(() => {
-    setIsNew(false);
+    // This effect runs once after the component mounts.
+    // We use a timeout to ensure the state is updated after the initial render.
+    const timer = setTimeout(() => setIsNew(false), 100);
+    return () => clearTimeout(timer);
   }, []);
 
   const shouldAnimate = !isUser && isNew && content !== "Hello! I'm NutriSage, your AI health assistant. How can I help you with your diet and nutrition today?";
@@ -83,13 +93,13 @@ export function ChatMessage({ role, content }: ChatMessageProps) {
       )}
       <div
         className={cn(
-          "rounded-lg px-4 py-2 max-w-[80%] whitespace-pre-wrap break-words shadow-sm",
+          "rounded-lg px-4 py-2 max-w-[80%] break-words shadow-sm",
           isUser
             ? "bg-primary text-primary-foreground"
             : "bg-muted text-foreground"
         )}
       >
-        {shouldAnimate ? <AnimatedContent content={content} /> : <p className="text-sm">{content}</p>}
+        {shouldAnimate ? <AnimatedContent content={content} /> : <p className="text-sm whitespace-pre-wrap">{content}</p>}
       </div>
       {isUser && (
         <Avatar className="h-8 w-8 shrink-0">
