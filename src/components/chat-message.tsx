@@ -2,14 +2,48 @@
 import React, { useState, useEffect } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
-import { Bot, User, Apple, Banana, Carrot, Milk, Soup } from "lucide-react";
+import {
+  Bot,
+  User,
+  Apple,
+  Banana,
+  Carrot,
+  Milk,
+  Soup,
+  Grape,
+  Citrus,
+  Egg,
+  Pizza,
+  Sandwich,
+  Cookie,
+  Beef,
+  CupSoda,
+  IceCream,
+  Salad,
+} from "lucide-react";
 
 type ChatMessageProps = {
   role: "user" | "assistant";
   content: string;
 };
 
-const foodIcons = [Apple, Banana, Carrot, Milk, Soup];
+const foodIcons = [
+  Apple,
+  Banana,
+  Carrot,
+  Milk,
+  Soup,
+  Grape,
+  Citrus,
+  Egg,
+  Pizza,
+  Sandwich,
+  Cookie,
+  Beef,
+  CupSoda,
+  IceCream,
+  Salad,
+];
 
 const AnimatedContent = ({ content }: { content: string }) => {
   const [displayedContent, setDisplayedContent] = useState<React.ReactNode>("");
