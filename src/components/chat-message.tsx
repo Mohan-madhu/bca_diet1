@@ -19,7 +19,7 @@ const AnimatedContent = ({ content }: { content: string }) => {
     const chunkSize = 3;
     const shuffleCycles = 5;
     const shuffleInterval = 150; // ms between shuffles
-    const revealInterval = 300; // ms between revealing next chunk
+    const revealInterval = 4000; // ms between revealing next chunk
 
     const animate = () => {
       if (currentIndex >= content.length) {
